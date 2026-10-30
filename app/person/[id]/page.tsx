@@ -6,6 +6,7 @@ import PersonalInfo from "@/components/PersonalInfo";
 import Filmography from "@/components/Filmography";
 import PhotoGallery from "@/components/PhotoGallery";
 import Awards from "@/components/Awards";
+import ReviewSection from "@/components/ReviewSection";
 
 export default async function PersonPage({
   params,
@@ -60,6 +61,11 @@ export default async function PersonPage({
       <Awards awards={awards} />
       <Filmography credits={credits} />
       <PhotoGallery photos={photos} />
+      <ReviewSection
+        tmdbId={person.id}
+        mediaType="person"
+        mediaTitle={person.name}
+      />
     </main>
   );
 }

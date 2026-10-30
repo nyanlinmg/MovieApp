@@ -1,6 +1,6 @@
 import apiClient from "@/lib/apiClient";
 
-export type ReviewMediaType = "movie" | "tv";
+export type ReviewMediaType = "movie" | "tv" | "person";
 
 export type Review = {
   id: number;

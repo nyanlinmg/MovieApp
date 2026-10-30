@@ -9,6 +9,7 @@ const fail = (message: string, status: number) =>
 function getMediaType(value: unknown): MediaType | null {
   if (value === "movie") return MediaType.movie;
   if (value === "tv") return MediaType.tv;
+  if (value === "person") return MediaType.person;
   return null;
 }
 
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
   const mediaType = getMediaType(req.nextUrl.searchParams.get("mediaType"));
 
   if (!Number.isSafeInteger(tmdbId) || tmdbId < 1 || !mediaType) {
-    return fail("A valid title and media type are required", 400);
+    return fail("A valid review target and media type are required", 400);
   }
 
   // Reading reviews is public. A token is only needed to show the viewer's own likes.
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
     const content = typeof body?.content === "string" ? body.content.trim() : "";
 
     if (!Number.isSafeInteger(tmdbId) || tmdbId < 1 || !mediaType) {
-      return fail("A valid title and media type are required", 400);
+      return fail("A valid review target and media type are required", 400);
     }
     if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
       return fail("Choose a rating from 1 to 10", 400);
@@ -77,7 +78,7 @@ export async function POST(req: NextRequest) {
       return fail("Write a review of up to 2,000 characters", 400);
     }
 
-    // Each person has one review per title; posting again updates that review.
+    // Each user has one review per target; posting again updates that review.
     const review = await prisma.review.upsert({
       where: {
         userId_tmdbId_mediaType: { userId, tmdbId, mediaType },

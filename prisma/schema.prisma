@@ -32,6 +32,7 @@ model User {
 enum MediaType {
   movie
   tv
+  person
 }
 
 model Favorite {
