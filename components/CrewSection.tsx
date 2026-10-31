@@ -9,6 +9,7 @@ import {
 import { CrewMember } from "@/types/global";
 import { Clapperboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import MediaCardLoadingOverlay from "@/components/MediaCardLoadingOverlay";
 
 interface CrewSectionProps {
   crew: CrewMember[];
@@ -40,7 +41,7 @@ export default function CrewSection({ crew, id, basePath = "movie" } : CrewSecti
               key={`${person.id}-${person.job}`}
               className="pl-4 basis-1/2 sm:basis-1/3 lg:basis-1/5 xl:basis-[15%]"
             >
-              <Link href={`/person/${person.id}`}>
+              <Link href={`/person/${person.id}`} className="relative block">
                 <div className="overflow-hidden rounded-lg border-2 border-mist-600">
                   <img
                     src={
@@ -56,6 +57,7 @@ export default function CrewSection({ crew, id, basePath = "movie" } : CrewSecti
                     <p className="truncate text-sm text-muted-foreground">{person.job}</p>
                   </div>
                 </div>
+                <MediaCardLoadingOverlay />
               </Link>
             </CarouselItem>
           ))}

@@ -1,5 +1,4 @@
 // components/movie/CastSection.tsx
-import Image from "next/image";
 import Link from "next/link";
 import {
   Carousel,
@@ -11,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { CastMember } from "@/types/global";
 import { Users } from "lucide-react";
+import MediaCardLoadingOverlay from "@/components/MediaCardLoadingOverlay";
 
 interface CastSectionProps {
   cast: CastMember[];
@@ -41,7 +41,7 @@ export default function CastSection({ cast, id, basePath = "movie" }: CastSectio
               key={actor.credit_id}
               className="pl-4 basis-1/2 sm:basis-1/3 md:basis-1/3 lg:basis-1/5 xl:basis-[15%]"
             >
-              <Link href={`/person/${actor.id}`}>  
+              <Link href={`/person/${actor.id}`} className="relative block">
                   <div className="rounded-lg overflow-hidden border-2 border-mist-600 bg-card">
                     <div className="relative h-65 w-full bg-muted overflow-hidden">
                       {actor.profile_path ? (
@@ -72,6 +72,7 @@ export default function CastSection({ cast, id, basePath = "movie" }: CastSectio
                       }
                     </div>
                   </div>
+                  <MediaCardLoadingOverlay />
               </Link>
             </CarouselItem>
           ))}

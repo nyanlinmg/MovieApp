@@ -8,8 +8,10 @@ export default async function MovieCrewPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const credits = await getMovieCredits(Number(id));
-  const movie = await getMovieDetails(Number(id));
+  const [credits, movie] = await Promise.all([
+    getMovieCredits(Number(id)),
+    getMovieDetails(Number(id)),
+  ]);
 
   const people = credits.crew.map((person, index) => ({
     key: `${person.id}-${person.job}-${index}`,

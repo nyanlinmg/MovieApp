@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getMovieDetails, getTvDetails } from "@/services/tmdb";
+import { getMovieDetails, getPerson, getTvDetails } from "@/services/tmdb";
 import { verifyAuth } from "@/middleware/auth";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -10,6 +10,17 @@ type ProfileMediaItem = {
   posterPath: string | null;
   date: string;
   rating: number;
+  genres: string[];
+};
+
+type ProfileReview = {
+  id: number;
+  tmdbId: number;
+  mediaType: "movie" | "tv" | "person";
+  title: string;
+  content: string;
+  rating: number;
+  createdAt: Date;
 };
 
 // the user fields we send back (used by both GET and PATCH)
@@ -37,22 +48,41 @@ async function getMediaItem(
   try {
     if (mediaType === "movie") {
       const m = await getMovieDetails(tmdbId);
-      return { id: m.id, mediaType, title: m.title, posterPath: m.poster_path, date: m.release_date, rating: m.vote_average };
+      return { id: m.id, mediaType, title: m.title, posterPath: m.poster_path, date: m.release_date, rating: m.vote_average, genres: m.genres.map((genre) => genre.name) };
     }
 
     const s = await getTvDetails(tmdbId);
-    return { id: s.id, mediaType, title: s.name, posterPath: s.poster_path, date: s.first_air_date, rating: s.vote_average };
+    return { id: s.id, mediaType, title: s.name, posterPath: s.poster_path, date: s.first_air_date, rating: s.vote_average, genres: s.genres.map((genre) => genre.name) };
   } catch {
     return null;
   }
 }
 
-// turn saved records into full items, skipping the ones that failed
-async function loadItems(records: { tmdbId: number; mediaType: "movie" | "tv" }[]) {
+// Load movie and TV records; ignore other media types.
+async function loadItems(records: { tmdbId: number; mediaType: string }[]) {
   const items = await Promise.all(
-    records.map((r) => getMediaItem(r.tmdbId, r.mediaType))
+    records.map((r) =>
+      r.mediaType === "movie" || r.mediaType === "tv"
+        ? getMediaItem(r.tmdbId, r.mediaType)
+        : null
+    )
   );
   return items.filter((item): item is ProfileMediaItem => item !== null);
+}
+
+async function getReviewItem(review: Omit<ProfileReview, "title">): Promise<ProfileReview> {
+  const fallback = review.mediaType === "tv" ? "TV show" : review.mediaType;
+  let title = `${fallback} #${review.tmdbId}`;
+
+  try {
+    if (review.mediaType === "movie") title = (await getMovieDetails(review.tmdbId)).title;
+    if (review.mediaType === "tv") title = (await getTvDetails(review.tmdbId)).name;
+    if (review.mediaType === "person") title = (await getPerson(review.tmdbId)).name;
+  } catch {
+    // Keep the review visible if its TMDB title is unavailable.
+  }
+
+  return { ...review, title };
 }
 
 export async function GET(req: NextRequest) {
@@ -68,23 +98,48 @@ export async function GET(req: NextRequest) {
         ...userFields,
         favorites: { orderBy: { createdAt: "desc" }, select: { tmdbId: true, mediaType: true } },
         watchlist: { orderBy: { createdAt: "desc" }, select: { tmdbId: true, mediaType: true } },
+        reviews: {
+          orderBy: { createdAt: "desc" },
+          take: 5,
+          select: { id: true, tmdbId: true, mediaType: true, content: true, rating: true, createdAt: true },
+        },
       },
     });
 
     if (!user) return fail("User not found", 404);
 
     // separate the two lists from the profile fields
-    const { favorites, watchlist, ...profile } = user;
+    const { favorites, watchlist, reviews, ...profile } = user;
 
-    const [favoriteItems, watchlistItems] = await Promise.all([
+    const [favoriteItems, watchlistItems, recentReviews, reviewStats] = await Promise.all([
       loadItems(favorites),
       loadItems(watchlist),
+      Promise.all(reviews.map((review) => getReviewItem(review))),
+      prisma.review.aggregate({
+        where: { userId },
+        _count: { _all: true },
+        _avg: { rating: true },
+      }),
     ]);
+
+    const genreCounts = new Map<string, number>();
+    favoriteItems.forEach((item) =>
+      item.genres.forEach((genre) => genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1))
+    );
+    const favoriteGenres = Array.from(genreCounts, ([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
 
     return NextResponse.json({
       user: profile,
       favorites: favoriteItems,
       watchlist: watchlistItems,
+      reviews: recentReviews,
+      favoriteGenres,
+      reviewStats: {
+        count: reviewStats._count._all,
+        averageRating: reviewStats._avg.rating ?? 0,
+      },
     });
   } catch {
     return fail("Unable to load profile", 500);

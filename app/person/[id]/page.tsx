@@ -59,13 +59,14 @@ export default async function PersonPage({
         externalIds={person.external_ids}
       />
       <Awards awards={awards} />
-      <Filmography credits={credits} />
-      <PhotoGallery photos={photos} />
+      <Filmography credits={credits} />  
       <ReviewSection
         tmdbId={person.id}
         mediaType="person"
         mediaTitle={person.name}
       />
+      <PhotoGallery photos={photos} />
     </main>
+    
   );
 }

@@ -583,3 +583,28 @@ export async function getPopularPeople(page = 1) {
     total_pages: Math.min(data.total_pages, 100),
   };
 }
+
+export async function searchPeople(query: string, page = 1) {
+  const params = new URLSearchParams({
+    query,
+    include_adult: "false",
+    language: "en-US",
+    page: String(page),
+  });
+  const res = await fetch(`${BASE_URL}/search/person?${params}`, {
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+
+  if (!res.ok) throw new Error("Failed to search people");
+
+  const data = await res.json();
+  return {
+    results: data.results as {
+      id: number;
+      name: string;
+      known_for_department: string;
+      profile_path: string | null;
+    }[],
+    total_pages: Math.min(data.total_pages, 500),
+  };
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BackButton } from "./BackButton";
+import MediaCardLoadingOverlay from "@/components/MediaCardLoadingOverlay";
 
 type Person = {
     key: string,
@@ -25,7 +26,7 @@ export default function PeopleGrid({
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {people.map((person) => (
-                <Link key={person.key} href={`/person/${person.id}`}>
+                <Link key={person.key} href={`/person/${person.id}`} className="relative block">
                     <div className="overflow-hidden rounded-lg border-2 border-mist-600">
                         <div className="overflow-hidden">
                             <img
@@ -45,6 +46,7 @@ export default function PeopleGrid({
                             </p>
                         </div>
                     </div>
+                    <MediaCardLoadingOverlay />
                 </Link>
                 ))}
             </div>

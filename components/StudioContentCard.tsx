@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { StudioContentItem } from "@/types/global";
+import MediaCardLoadingOverlay from "@/components/MediaCardLoadingOverlay";
 
 export function StudioContentCard({
     item,
@@ -16,7 +16,7 @@ export function StudioContentCard({
     return (
         <Link
             href={`/${type}/${item.id}`}
-            className="group block overflow-hidden rounded-lg border border-gray-700 bg-[#111827] transition-transform hover:-translate-y-1"
+            className="group relative block overflow-hidden rounded-lg border border-gray-700 bg-[#111827] transition-transform hover:-translate-y-1"
         >
             <div className="relative aspect-2/3 w-full bg-gray-800">
                 {item.poster_path ? (
@@ -41,6 +41,7 @@ export function StudioContentCard({
                     <span>★ {item.vote_average.toFixed(1)}</span>
                 </div>
             </div>
+            <MediaCardLoadingOverlay />
         </Link>
     );
 }

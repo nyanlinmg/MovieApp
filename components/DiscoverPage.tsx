@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import { getDiscover, getGenres } from "@/services/tmdb";
 import { StudioContentCard } from "@/components/StudioContentCard";
 import { Pagination } from "@/components/Pagination";
 import FilterPanel from "@/components/FilterPanel";
 import { BackButton } from "./BackButton";
+import { DiscoverLoading } from "@/components/DiscoverLoading";
 
 export type DiscoverSearchParams = {
   sortBy?: string;
@@ -14,24 +16,56 @@ export type DiscoverSearchParams = {
   tvPage?: string;
 };
 
-export default async function DiscoverPage({
-  title,
-  type,
-  defaultSort = "popularity.desc",
-  extra,
-  sp,
-}: {
+type DiscoverPageProps = {
   title: string;
   type: "movie" | "tv";
   defaultSort?: string;
   extra?: Record<string, string>;
   sp: DiscoverSearchParams;
-}) {
-  // the URL choice wins, otherwise use this page's default
+};
+
+export default function DiscoverPage({
+  title,
+  type,
+  defaultSort = "popularity.desc",
+  extra,
+  sp,
+}: DiscoverPageProps) {
   const sortBy = sp.sortBy || defaultSort;
   const page = Number(type === "movie" ? sp.moviePage : sp.tvPage) || 1;
 
-  // fetch the posters and the genre list at the same time
+  return (
+    <div className="px-6 py-10 md:px-12">
+      <BackButton />
+      <h1 className="bg-linear-to-r from-white to-cyan-300 bg-clip-text font-serif text-4xl font-bold text-transparent">
+        {title}
+      </h1>
+      <Suspense fallback={<DiscoverLoading type={type} />}>
+        <DiscoverContent
+          type={type}
+          sortBy={sortBy}
+          page={page}
+          extra={extra}
+          sp={sp}
+        />
+      </Suspense>
+    </div>
+  );
+}
+
+async function DiscoverContent({
+  type,
+  sortBy,
+  page,
+  extra,
+  sp,
+}: {
+  type: "movie" | "tv";
+  sortBy: string;
+  page: number;
+  extra?: Record<string, string>;
+  sp: DiscoverSearchParams;
+}) {
   const [data, genres] = await Promise.all([
     getDiscover(type, {
       sortBy,
@@ -40,23 +74,16 @@ export default async function DiscoverPage({
       yearFrom: sp.yearFrom,
       yearTo: sp.yearTo,
       page,
-      extra
+      extra,
     }),
     getGenres(type),
   ]);
 
   return (
-    <div className="px-6 py-10 md:px-12">
-      <div>
-        <BackButton />
-      </div>
-      <h1 className="bg-linear-to-r from-white to-cyan-300 bg-clip-text font-serif text-4xl font-bold text-transparent">
-        {title}
-      </h1>
+    <>
       <p className="mt-2 mb-8 text-sm text-gray-400">
         {data.total_results.toLocaleString()} results
       </p>
-
       <div className="grid gap-8 lg:grid-cols-[300px_1fr]">
         <div className="lg:sticky lg:top-6 lg:self-start">
           <FilterPanel
@@ -70,7 +97,6 @@ export default async function DiscoverPage({
             }}
           />
         </div>
-
         <div>
           {data.results.length ? (
             <>
@@ -79,7 +105,6 @@ export default async function DiscoverPage({
                   <StudioContentCard key={item.id} item={item} type={type} />
                 ))}
               </div>
-
               <Pagination
                 paramPrefix={type}
                 currentPage={page}
@@ -93,6 +118,6 @@ export default async function DiscoverPage({
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }

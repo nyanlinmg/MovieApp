@@ -23,7 +23,18 @@ export interface ProfileMediaItem {
   posterPath: string | null;
   date: string;
   rating: number;
+  genres: string[];
 };
+
+export interface ProfileReview {
+  id: number;
+  tmdbId: number;
+  mediaType: "movie" | "tv" | "person";
+  title: string;
+  content: string;
+  rating: number;
+  createdAt: string;
+}
 
 export interface ProfileUser {
   id: number;
@@ -45,6 +56,9 @@ export interface ProfileData {
   user: ProfileUser;
   favorites: ProfileMediaItem[];
   watchlist: ProfileMediaItem[];
+  reviews: ProfileReview[];
+  reviewStats: { count: number; averageRating: number };
+  favoriteGenres: { name: string; count: number }[];
 };
 
 export const getProfileDataApi = async () : Promise<ProfileData> => {

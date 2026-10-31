@@ -10,6 +10,7 @@ import {
   Heart,
   LoaderCircle,
   Mail,
+  Star,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
@@ -184,20 +185,31 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:min-w-80">
-              <div className="rounded-xl border border-white/10 bg-black/15 p-4">
+            <div className="grid grid-cols-3 gap-3 sm:min-w-[32rem]">
+              <div className="rounded-xl border border-white/10 bg-black/15 p-3 sm:p-4">
                 <div className="flex items-center gap-2 text-white/65">
                   <Bookmark size={17} className="text-[#01b4e4]" /> Watchlist
                 </div>
                 <p className="mt-2 text-3xl font-bold">{data.watchlist.length}</p>
                 <p className="mt-1 text-xs text-white/45">{movieWatchlist} movies | {tvWatchlist} TV shows</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/15 p-4">
+              <div className="rounded-xl border border-white/10 bg-black/15 p-3 sm:p-4">
                 <div className="flex items-center gap-2 text-white/65">
                   <Heart size={17} className="text-pink-400" /> Favorites
                 </div>
                 <p className="mt-2 text-3xl font-bold">{data.favorites.length}</p>
                 <p className="mt-1 text-xs text-white/45">{movieFavorites} movies | {tvFavorites} TV shows</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/15 p-3 sm:p-4">
+                <div className="flex items-center gap-2 text-white/65">
+                  <Star size={17} className="text-amber-300" /> Reviews
+                </div>
+                <p className="mt-2 text-3xl font-bold">{data.reviewStats.count}</p>
+                <p className="mt-1 text-xs text-white/45">
+                  {data.reviewStats.count
+                    ? `${data.reviewStats.averageRating.toFixed(1)} average rating`
+                    : "No ratings yet"}
+                </p>
               </div>
             </div>
           </div>
@@ -213,6 +225,64 @@ export default function ProfilePage() {
         <CollectionGroup title="Your favorites" description="Movies and shows you've marked as favorites.">
           <MediaSection title="Movies" mediaType="movie" items={data.favorites} />
           <MediaSection title="TV shows" mediaType="tv" items={data.favorites} />
+        </CollectionGroup>
+
+        <CollectionGroup title="Your favorite genres" description="Genres from your favorited movies and TV shows.">
+          {data.favoriteGenres.length ? (
+            <div className="mt-5 flex flex-wrap gap-3">
+              {data.favoriteGenres.map((genre) => (
+                <div key={genre.name} className="rounded-full border border-[#01b4e4]/25 bg-[#01b4e4]/10 px-4 py-2 text-sm">
+                  <span className="font-medium text-white">{genre.name}</span>
+                  <span className="ml-2 text-white/50">{genre.count}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-5 rounded-xl border border-dashed border-white/15 px-5 py-8 text-center text-white/60">
+              Favorite some movies or TV shows to see your top genres.
+            </p>
+          )}
+        </CollectionGroup>
+
+        <CollectionGroup title="Your reviews" description="Your five most recent reviews.">
+          {data.reviews.length ? (
+            <div className="mt-5 space-y-4">
+              {data.reviews.map((review) => (
+                <article key={review.id} className="rounded-xl border border-white/10 bg-black/20 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <Link
+                        href={`/${review.mediaType}/${review.tmdbId}`}
+                        className="font-semibold text-white hover:text-[#01b4e4]"
+                      >
+                        {review.title}
+                      </Link>
+                      <p className="mt-1 text-xs capitalize text-white/45">{review.mediaType} review</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-400/10 px-2.5 py-1.5 text-sm font-semibold text-amber-300">
+                      <Star size={14} className="fill-amber-400 text-amber-400" /> {review.rating}/10
+                    </span>
+                  </div>
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-white/75">{review.content}</p>
+                  <time className="mt-3 flex items-center gap-1.5 text-xs text-white/45" dateTime={review.createdAt}>
+                    <CalendarDays size={13} />
+                    {new Date(review.createdAt).toLocaleDateString(undefined, {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </time>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-xl border border-dashed border-white/15 px-5 py-8 text-center">
+              <p className="text-white/65">You haven't written any reviews yet.</p>
+              <Link href="/movie/popular" className="mt-2 inline-block text-sm text-[#01b4e4] hover:underline">
+                Find something to review
+              </Link>
+            </div>
+          )}
         </CollectionGroup>
       </main>
     </div>

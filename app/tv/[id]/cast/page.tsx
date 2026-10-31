@@ -8,8 +8,10 @@ export default async function MovieCastPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const credits = await getTvCredits(Number(id));
-  const tv = await getTvDetails(Number(id));
+  const [credits, tv] = await Promise.all([
+    getTvCredits(Number(id)),
+    getTvDetails(Number(id)),
+  ]);
 
   const people = credits.cast.map((actor) => ({
     key: actor.credit_id,
