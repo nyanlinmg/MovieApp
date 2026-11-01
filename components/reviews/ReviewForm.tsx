@@ -2,10 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
-import type { Review } from "@/services/reviewServices";
 
 type ReviewFormProps = {
-  review?: Review;
+  review?: { id?: number; rating: number; content: string };
   isSaving: boolean;
   error?: string;
   onClose: () => void;
@@ -21,6 +20,7 @@ export default function ReviewForm({
 }: ReviewFormProps) {
   const [rating, setRating] = useState(review?.rating ?? 8);
   const [content, setContent] = useState(review?.content ?? "");
+  const contentId = `review-content-${review?.id ?? "new"}`;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,11 +61,11 @@ export default function ReviewForm({
         ))}
       </div>
 
-      <label htmlFor="review-content" className="mb-2 block text-sm font-medium">
+      <label htmlFor={contentId} className="mb-2 block text-sm font-medium">
         What did you think?
       </label>
       <textarea
-        id="review-content"
+        id={contentId}
         value={content}
         onChange={(event) => setContent(event.target.value)}
         placeholder="Share your thoughts about the story, performances, or anything that stood out..."

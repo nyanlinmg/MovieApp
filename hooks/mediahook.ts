@@ -23,6 +23,7 @@ export const useToggleMedia = (kind: string, tmdbId: number, mediaType: string) 
         mutationFn: () => toggleMediaApi(kind, tmdbId, mediaType),
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: [kind, mediaType, tmdbId]});
+            queryClient.invalidateQueries({queryKey: ["profile"]});
         },
         onError: (error: Error) => {
             console.log("Toggle failed", error.message);

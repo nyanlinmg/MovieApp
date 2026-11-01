@@ -26,8 +26,12 @@ export function useSaveReview(tmdbId: number, mediaType: ReviewMediaType) {
 
   return useMutation({
     mutationFn: (review: SaveReview) => saveReviewApi(review),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["reviews", mediaType, tmdbId] }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["reviews", mediaType, tmdbId] }),
+        queryClient.invalidateQueries({ queryKey: ["profile"] }),
+      ]);
+    },
   });
 }
 
@@ -36,9 +40,12 @@ export function useDeleteReview(tmdbId: number, mediaType: ReviewMediaType) {
 
   return useMutation({
     mutationFn: (reviewId: number) => deleteReviewApi(reviewId),
-    onSuccess: (_, reviewId) => {
+    onSuccess: async (_, reviewId) => {
       queryClient.removeQueries({ queryKey: ["review-comments", reviewId] });
-      return queryClient.invalidateQueries({ queryKey: ["reviews", mediaType, tmdbId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["reviews", mediaType, tmdbId] }),
+        queryClient.invalidateQueries({ queryKey: ["profile"] }),
+      ]);
     },
   });
 }

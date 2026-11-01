@@ -1,6 +1,6 @@
 "use client"
 
-import { useGetUser, useRegisterUser } from "@/hooks/userhook";
+import { useRegisterUser } from "@/hooks/userhook";
 import { read } from "fs";
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
@@ -49,9 +49,6 @@ export default function RegisterForm() {
         }
         reader.readAsDataURL(file);
     }
-
-    const { users } = useGetUser();
-    console.log(users);
 
     return (
         <div className="max-w-120 m-auto">

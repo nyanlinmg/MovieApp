@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, MessageCircle, Star, ThumbsUp, Trash2 } from "lucide-react";
+import { ChevronDown, MessageCircle, PenLine, Star, ThumbsUp, Trash2 } from "lucide-react";
 import { useApp } from "@/Provider/AppProvider";
-import { useDeleteReview, useToggleHelpful } from "@/hooks/reviewhook";
+import { useDeleteReview, useSaveReview, useToggleHelpful } from "@/hooks/reviewhook";
 import type { Review, ReviewMediaType } from "@/services/reviewServices";
 import CommentThread from "@/components/reviews/CommentThread";
+import ReviewForm from "@/components/reviews/ReviewForm";
 
 type ReviewCardProps = {
   review: Review;
@@ -29,7 +30,9 @@ export default function ReviewCard({ review, tmdbId, mediaType }: ReviewCardProp
   const { auth, authLoading } = useApp();
   const helpful = useToggleHelpful(tmdbId, mediaType);
   const deleteReview = useDeleteReview(tmdbId, mediaType);
+  const saveReview = useSaveReview(tmdbId, mediaType);
   const [showComments, setShowComments] = useState(false);
+  const [editing, setEditing] = useState(false);
   const isOwner = review.user.id === auth?.id;
 
   function handleHelpful() {
@@ -44,6 +47,13 @@ export default function ReviewCard({ review, tmdbId, mediaType }: ReviewCardProp
     if (window.confirm("Delete your review and all comments and helpful votes on it?")) {
       deleteReview.mutate(review.id);
     }
+  }
+
+  function handleSave(rating: number, content: string) {
+    saveReview.mutate(
+      { tmdbId, mediaType, rating, content },
+      { onSuccess: () => setEditing(false) }
+    );
   }
 
   return (
@@ -63,7 +73,19 @@ export default function ReviewCard({ review, tmdbId, mediaType }: ReviewCardProp
             </div>
           </div>
 
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{review.content}</p>
+          {editing ? (
+            <div className="mt-4">
+              <ReviewForm
+                review={review}
+                isSaving={saveReview.isPending}
+                error={saveReview.error?.message}
+                onClose={() => setEditing(false)}
+                onSubmit={handleSave}
+              />
+            </div>
+          ) : (
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{review.content}</p>
+          )}
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-500">
             <time dateTime={review.createdAt}>
               {new Date(review.createdAt).toLocaleDateString(undefined, {
@@ -82,14 +104,25 @@ export default function ReviewCard({ review, tmdbId, mediaType }: ReviewCardProp
               <ThumbsUp size={16} className="text-amber-400" /> Like ({review.helpfulCount})
             </button>
             {isOwner && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={deleteReview.isPending}
-                className="inline-flex items-center gap-1.5 text-red-300 hover:text-red-200 disabled:opacity-50"
-              >
-                <Trash2 size={16} className="text-red-400" /> {deleteReview.isPending ? "Deleting..." : "Delete review"}
-              </button>
+              <>
+                {!editing && (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200"
+                  >
+                    <PenLine size={15} /> Edit review
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleteReview.isPending}
+                  className="inline-flex items-center gap-1.5 text-red-300 hover:text-red-200 disabled:opacity-50"
+                >
+                  <Trash2 size={16} className="text-red-400" /> {deleteReview.isPending ? "Deleting..." : "Delete review"}
+                </button>
+              </>
             )}
             <button
               type="button"
