@@ -1,0 +1,34 @@
+1. Fixed the local production build. TypeScript 5.9 rejected "ignoreDeprecations": "6.0" in tsconfig.json, so we removed that setting. Then Prisma Client was generated and npm run build succeeded.
+
+2. Pushed the project to GitHub so Vercel could import it.
+
+3. Created a hosted PostgreSQL database in Neon. The local database URL used localhost, which Vercel cannot reach.
+
+4. Imported the GitHub repository into Vercel. Vercel detected it as a Next.js app. We set the build command to:
+
+   npx prisma generate && npm run build
+
+5. Added environment variables in Vercel. We used the variable names from the app, with values for the hosted database, TMDB, and JWT:
+
+   DATABASE_URL
+   TMDB_ACCESS_TOKEN
+   JWT_SECRET
+   In Vercel, paste values without quotes. Set APP_URL to the deployed domain.
+
+6. Deployed the project. We skipped Vercel’s optional Prisma Postgres integration because we already had a Neon database.
+
+7. Applied the database migrations from the project root:
+   npx prisma migrate deploy
+   We used Neon’s direct, unpooled connection for the migration. The first attempt found an empty leftover migration folder without migration.sql; after removing that known leftover folder, the command completed with “No pending migrations to apply.”
+
+8. Opened the deployed site and tested it.
+
+Checklist for your next project
+- Keep .env out of GitHub and never show secret values in screenshots or messages.
+- Run npx prisma generate and npm run build locally before deploying.
+- Use a hosted database URL in Vercel, never localhost.
+- Add each required environment variable in Vercel’s project settings.
+- For Neon, use a pooled connection URL for app traffic and a direct URL for migrations.
+- Run npx prisma migrate deploy to create/update the hosted database tables.
+- Test the deployed site before sharing it.
+- Use a separate development database or branch if you don’t want local development to affect production.
