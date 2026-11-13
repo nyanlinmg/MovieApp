@@ -22,7 +22,7 @@ export type SaveReview = {
 
 export type ReviewComment = {
   id: number;
-  content: string;
+  content: string; 
   createdAt: string;
   user: { id: number; name: string; username: string };
 };

@@ -100,7 +100,7 @@ export default function ReviewCard({ review, tmdbId, mediaType }: ReviewCardProp
               disabled={authLoading || helpful.isPending || isOwner}
               aria-pressed={review.isHelpful}
               className={`inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 disabled:opacity-60 ${review.isHelpful ? "text-amber-200" : ""}`}
-            >
+            > 
               <ThumbsUp size={16} className="text-amber-400" /> Like ({review.helpfulCount})
             </button>
             {isOwner && (
