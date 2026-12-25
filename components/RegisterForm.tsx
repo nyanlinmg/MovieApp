@@ -1,7 +1,6 @@
 "use client"
 
 import { useRegisterUser } from "@/hooks/userhook";
-import { read } from "fs";
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
