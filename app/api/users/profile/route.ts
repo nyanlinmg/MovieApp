@@ -123,9 +123,11 @@ export async function GET(req: NextRequest) {
     ]);
 
     const genreCounts = new Map<string, number>();
+    //Map က key → value တွဲပြီး သိမ်းတဲ့ data structure ပါ။
     favoriteItems.forEach((item) =>
       item.genres.forEach((genre) => genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1))
     );
+    //change MAP to array of objects, sort by count, and take the top 6 genres
     const favoriteGenres = Array.from(genreCounts, ([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 6);
